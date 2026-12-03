@@ -27,10 +27,10 @@ fun AboutScreen(onBack: () -> Unit) {
                     Text("Team P 41")
                     Text("Felipe da Rocha Vieira Mattos")
                     Text("Student ID: 101581203")
-                    Text("Solo project · Functional prototype", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Solo project · Final implementation", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Text("Restaurants are stored locally on this device. Saved changes remain available after the app restarts.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Restaurants are stored locally on this device with Room/SQLite. Map previews need internet access; Google Maps handles directions. Sharing uses Android apps installed on your device.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
