@@ -81,8 +81,9 @@ fun MapScreen(restaurant: Restaurant, onBack: () -> Unit) {
                                     loadUrl(mapUrl)
                                 }
                             },
-                            update = { webView ->
-                                if (webView.url != mapUrl) webView.loadUrl(mapUrl)
+                            onRelease = { webView ->
+                                webView.stopLoading()
+                                webView.destroy()
                             }
                         )
                     }
