@@ -7,7 +7,7 @@ The app helps users save, organize, rate, search, and revisit restaurants they h
 ## Project Information
 
 - **Course:** COMP3074 – Mobile Application Development I
-- **Project:** Functional Prototype
+- **Project:** Final Implementation
 - **Team:** P 41
 - **Developer:** Felipe da Rocha Vieira Mattos
 - **Student ID:** 101581203
@@ -16,9 +16,9 @@ The app helps users save, organize, rate, search, and revisit restaurants they h
 - **UI:** Jetpack Compose
 - **Local Storage:** Room / SQLite
 
-## Functional Prototype Scope
+## Final Implementation Scope
 
-This repository contains the functional prototype of DineTrack.
+This branch contains the final implementation candidate of DineTrack. It must still be built and exercised on an Android emulator or device before it is merged to main or submitted.
 
 The current version includes:
 
@@ -27,7 +27,7 @@ The current version includes:
 - Add / Edit Restaurant
 - Restaurant Details
 - Search / Filter
-- Map & Directions prototype
+- Interactive embedded map (OpenStreetMap in WebView) and a Google Maps launcher for full maps / current-location directions
 - About screen
 
 The following functionality is implemented:
@@ -45,6 +45,9 @@ The following functionality is implemented:
 - Navigation between screens
 - System back navigation
 - Reactive UI updates using ViewModel, Flow, and Jetpack Compose
+- Real Android share sheet and email sharing from restaurant details
+- Phone dialer integration when a restaurant phone number is available
+- Internet-error fallback for the embedded map
 
 ## Data Access Layer
 
@@ -110,17 +113,41 @@ app/src/main/java/ca/gbc/dinetrack/
     └── theme/
 ```
 
-## Current Limitations
+## Important notes about maps, directions and sharing
 
-The Functional Prototype implements the majority of the application logic and the complete local data access layer.
+- The in-app interactive map is loaded from OpenStreetMap in an Android WebView. This requires internet access and does not require a Google Maps SDK API key.
+- The **Open in Google Maps** button uses the official Google Maps search URL.
+- **Get Directions from My Location** uses the official Google Maps directions URL; when available, Google Maps determines the device's current location. This delegates navigation and location permission management to Google Maps or the browser.
+- **Share** launches the Android Sharesheet with the restaurant data. **Share via email** opens an email-capable app using a mailto intent. **Call this restaurant** opens the dialer without placing a call.
+- On devices without a compatible maps/email application, actions display a message rather than crash.
+- **Scope distinction:** the assignment specification describes Google API mapping; this implementation uses a real in-app OpenStreetMap view and Google Maps URLs for map/search/directions, not an embedded Google Maps SDK. A professor who strictly requires the Maps SDK may require an API key and a subsequent integration.
 
-The following integrations remain for the final milestone:
+## Final manual acceptance checks
 
-- Live Google Maps integration
-- GPS/current-location directions
-- Production sharing functionality
+1. Launch the app and confirm the branded Splash screen then the restaurant list.
+2. Open a sample restaurant and verify name, address, phone, tags, description, and stars.
+3. Add a restaurant with all fields, edit its tags/rating, and confirm the details update.
+4. Force-stop and relaunch the app; the newly added restaurant must persist in Room/SQLite.
+5. Search for the restaurant by name and by tag; use a tag filter.
+6. Open Map & Directions; verify the embedded map loads and **Open in Google Maps** shows the location. Test **Get Directions from My Location**.
+7. Test **Share** and **Share via email** on an emulator with compatible apps installed; test phone dialer when a number is present.
+8. Delete the restaurant, restart the app, and verify it stays deleted.
+9. Open About and confirm team P 41 and the final-implementation label.
+10. Turn off network and revisit the map; ensure the failure is handled without crashing.
 
-The Map & Directions and sharing areas are currently prototype implementations.
+Build, local tests and lint on Windows:
+
+```powershell
+.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+```
+
+Connected instrumentation tests (requires a running Android emulator):
+
+```powershell
+.\gradlew.bat :app:connectedDebugAndroidTest
+```
+
+**Final submission:** record a short walkthrough showing full functionality, upload it, and submit both the recording URL and the GitHub repository URL. Preserve development history and merge validated work from this branch to main.
 
 ## Technologies
 
