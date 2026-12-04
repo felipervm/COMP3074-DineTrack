@@ -27,7 +27,7 @@ The current version includes:
 - Add / Edit Restaurant
 - Restaurant Details
 - Search / Filter
-- Interactive embedded map (OpenStreetMap in WebView) and a Google Maps launcher for full maps / current-location directions
+- Native interactive OpenStreetMap tile view with geocoded restaurant markers and a Google Maps launcher for full maps / current-location directions
 - About screen
 
 The following functionality is implemented:
@@ -47,7 +47,8 @@ The following functionality is implemented:
 - Reactive UI updates using ViewModel, Flow, and Jetpack Compose
 - Real Android share sheet and email sharing from restaurant details
 - Phone dialer integration when a restaurant phone number is available
-- Internet-error fallback for the embedded map
+- Geocoding failure fallback for native map, with external Maps option
+- Facebook and X/Twitter sharing composer buttons
 
 ## Data Access Layer
 
@@ -115,12 +116,12 @@ app/src/main/java/ca/gbc/dinetrack/
 
 ## Important notes about maps, directions and sharing
 
-- The in-app interactive map is loaded from OpenStreetMap in an Android WebView. This requires internet access and does not require a Google Maps SDK API key.
+- The in-app interactive map is an Android MapView powered by osmdroid 6.1.20 and OpenStreetMap tiles, with Android Geocoder resolving saved addresses to coordinates. Internet access is needed for new tile downloads/geocoding. osmdroid is archived upstream; it is used here as a coursework-scoped dependency, not a long-term production recommendation.
 - The **Open in Google Maps** button uses the official Google Maps search URL.
 - **Get Directions from My Location** uses the official Google Maps directions URL; when available, Google Maps determines the device's current location. This delegates navigation and location permission management to Google Maps or the browser.
-- **Share** launches the Android Sharesheet with the restaurant data. **Share via email** opens an email-capable app using a mailto intent. **Call this restaurant** opens the dialer without placing a call.
+- **Share** launches the Android Sharesheet with restaurant data. **Share via email** opens an email app using mailto. **Facebook** opens the web sharer with a public Google Maps place-search link; **X / Twitter** opens a prefilled post with restaurant name, rating and place link. Signing in and confirming the post remain user actions. **Call this restaurant** opens the dialer without placing a call.
 - On devices without a compatible maps/email application, actions display a message rather than crash.
-- **Scope distinction:** the assignment specification describes Google API mapping; this implementation uses a real in-app OpenStreetMap view and Google Maps URLs for map/search/directions, not an embedded Google Maps SDK. A professor who strictly requires the Maps SDK may require an API key and a subsequent integration.
+- **Scope distinction:** the assignment specification describes Google API mapping; this implementation uses a real native OpenStreetMap MapView and Google Maps URLs for map/search/directions, not an embedded Google Maps SDK. A professor who strictly requires the Maps SDK may require an API key and a subsequent integration.
 
 ## Final manual acceptance checks
 
@@ -129,8 +130,8 @@ app/src/main/java/ca/gbc/dinetrack/
 3. Add a restaurant with all fields, edit its tags/rating, and confirm the details update.
 4. Force-stop and relaunch the app; the newly added restaurant must persist in Room/SQLite.
 5. Search for the restaurant by name and by tag; use a tag filter.
-6. Open Map & Directions; verify the embedded map loads and **Open in Google Maps** shows the location. Test **Get Directions from My Location**.
-7. Test **Share** and **Share via email** on an emulator with compatible apps installed; test phone dialer when a number is present.
+6. Open Map & Directions; verify native map tiles, marker and pan/zoom, then confirm **Open in Google Maps** and **Get Directions from My Location**.
+7. Test **Share**, **Share via email**, **Facebook**, **X / Twitter** and phone dialer; Facebook/X web composer may require a login and must not automatically publish.
 8. Delete the restaurant, restart the app, and verify it stays deleted.
 9. Open About and confirm team P 41 and the final-implementation label.
 10. Turn off network and revisit the map; ensure the failure is handled without crashing.
