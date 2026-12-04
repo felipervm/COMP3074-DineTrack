@@ -44,6 +44,9 @@ android {
 
 dependencies {
 
+    // Native interactive OpenStreetMap view (no Google Maps API key required)
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
+
     implementation(
         platform(libs.androidx.compose.bom)
     )
