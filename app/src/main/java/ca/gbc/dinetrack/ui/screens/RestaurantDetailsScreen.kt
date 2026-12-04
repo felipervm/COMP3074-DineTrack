@@ -107,6 +107,29 @@ fun RestaurantDetailsScreen(
                 },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) { Text("Share via email") }
+            SectionLabel("SOCIAL SHARING")
+            Text(
+                "Share a Google Maps location link to this restaurant.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            val placeUrl = "https://www.google.com/maps/search/?api=1&query=" +
+                Uri.encode(restaurant.address.ifBlank { restaurant.name })
+            val facebookUrl = "https://www.facebook.com/sharer/sharer.php?u=" +
+                Uri.encode(placeUrl)
+            val xText = "Check out ${restaurant.name} — rated ${restaurant.rating}/5 on DineTrack!"
+            val twitterUrl = "https://x.com/intent/tweet?text=" +
+                Uri.encode(xText) + "&url=" + Uri.encode(placeUrl)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedButton(
+                    onClick = { launch(Intent(Intent.ACTION_VIEW, Uri.parse(facebookUrl))) },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                ) { Text("Facebook") }
+                OutlinedButton(
+                    onClick = { launch(Intent(Intent.ACTION_VIEW, Uri.parse(twitterUrl))) },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                ) { Text("X / Twitter") }
+            }
             TextButton(
                 onClick = { confirmDelete = true },
                 modifier = Modifier.fillMaxWidth(),
