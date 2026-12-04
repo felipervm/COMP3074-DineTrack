@@ -2,11 +2,8 @@ package ca.gbc.dinetrack.ui.screens
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.location.Geocoder
 import android.net.Uri
-import android.webkit.WebResourceError
-import android.webkit.WebResourceRequest
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -18,25 +15,48 @@ import androidx.compose.ui.viewinterop.AndroidView
 import ca.gbc.dinetrack.model.Restaurant
 import ca.gbc.dinetrack.ui.components.ScreenLayout
 import ca.gbc.dinetrack.ui.components.SectionLabel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.osmdroid.config.Configuration
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.Marker
+import java.util.Locale
 
 @Composable
 fun MapScreen(restaurant: Restaurant, onBack: () -> Unit) {
     val context = LocalContext.current
     val destination = restaurant.address.ifBlank { restaurant.name }.trim()
     val encodedDestination = Uri.encode(destination)
-    val mapUrl = "https://www.openstreetmap.org/search?query=$encodedDestination"
     val googleMapUrl = "https://www.google.com/maps/search/?api=1&query=$encodedDestination"
-    // If origin is omitted, Google Maps uses the device's current location when available.
     val directionsUrl = "https://www.google.com/maps/dir/?api=1&destination=$encodedDestination&dir_action=navigate"
-    var webError by remember(destination) { mutableStateOf(false) }
+
+    var point by remember(destination) { mutableStateOf<GeoPoint?>(null) }
+    var finishedGeocoding by remember(destination) { mutableStateOf(false) }
+
+    LaunchedEffect(destination) {
+        finishedGeocoding = false
+        point = withContext(Dispatchers.IO) {
+            try {
+                @Suppress("DEPRECATION")
+                val matches = Geocoder(context, Locale.getDefault())
+                    .getFromLocationName(destination, 1)
+                matches?.firstOrNull()?.let { GeoPoint(it.latitude, it.longitude) }
+            } catch (_: Exception) {
+                null
+            }
+        }
+        finishedGeocoding = true
+    }
 
     fun openExternal(url: String) {
         try {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(context, "Install a map app or browser to open this link.", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "A maps application or browser is required.", Toast.LENGTH_LONG).show()
         } catch (_: SecurityException) {
-            Toast.makeText(context, "Unable to open the map application.", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Unable to open maps on this device.", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -52,43 +72,51 @@ fun MapScreen(restaurant: Restaurant, onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium
             )
             Card(Modifier.fillMaxWidth().weight(1f)) {
-                if (webError) {
-                    Column(
-                        Modifier.fillMaxSize().padding(20.dp),
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text("The interactive map could not be loaded.", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(8.dp))
-                        Text("Check your internet connection, or use Open in Google Maps below.")
-                    }
-                } else {
-                    key(mapUrl) {
+                val location = point
+                if (location != null) {
+                    key(destination) {
                         AndroidView(
                             modifier = Modifier.fillMaxSize(),
                             factory = { androidContext ->
-                                WebView(androidContext).apply {
-                                    settings.javaScriptEnabled = true
-                                    settings.domStorageEnabled = true
-                                    webViewClient = object : WebViewClient() {
-                                        override fun onReceivedError(
-                                            view: WebView?,
-                                            request: WebResourceRequest?,
-                                            error: WebResourceError?
-                                        ) {
-                                            if (request?.isForMainFrame == true) webError = true
-                                        }
-                                    }
-                                    loadUrl(mapUrl)
+                                Configuration.getInstance().userAgentValue = androidContext.packageName
+                                MapView(androidContext).apply {
+                                    setTileSource(TileSourceFactory.MAPNIK)
+                                    setMultiTouchControls(true)
+                                    controller.setZoom(16.0)
+                                    controller.setCenter(location)
+                                    overlays.add(Marker(this).apply {
+                                        position = location
+                                        title = restaurant.name
+                                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                                    })
                                 }
                             },
-                            onRelease = { webView ->
-                                webView.stopLoading()
-                                webView.destroy()
+                            onRelease = { mapView ->
+                                mapView.onDetach()
                             }
                         )
                     }
+                } else {
+                    Box(Modifier.fillMaxSize().padding(20.dp)) {
+                        Column(verticalArrangement = Arrangement.Center) {
+                            if (!finishedGeocoding) {
+                                CircularProgressIndicator()
+                                Spacer(Modifier.height(16.dp))
+                                Text("Finding the restaurant location...")
+                            } else {
+                                Text("Location could not be resolved.", style = MaterialTheme.typography.titleMedium)
+                                Spacer(Modifier.height(8.dp))
+                                Text("Check the saved address or open it in Google Maps.")
+                            }
+                        }
+                    }
                 }
             }
+            Text(
+                "Map data © OpenStreetMap contributors",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Button(
                 onClick = { openExternal(directionsUrl) },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
@@ -98,7 +126,7 @@ fun MapScreen(restaurant: Restaurant, onBack: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) { Text("Open in Google Maps") }
             Text(
-                "Interactive map requires an internet connection. Directions use Google Maps and the device's current location when available.",
+                "The map requires internet access. Google Maps provides directions using your current location when available.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
