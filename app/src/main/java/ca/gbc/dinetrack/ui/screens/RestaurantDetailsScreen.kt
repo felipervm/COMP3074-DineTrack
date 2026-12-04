@@ -67,11 +67,11 @@ fun RestaurantDetailsScreen(
                     SectionLabel("ADDRESS")
                     Text(restaurant.address.ifBlank { "No address added" })
                     HorizontalDivider()
-                    SectionLabel("PHONE")
+                    SectionLabel("PHONE NUMBERS")
                     Text(restaurant.phone.ifBlank { "No phone added" })
                     if (restaurant.phone.isNotBlank()) {
                         TextButton(onClick = {
-                            launch(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(restaurant.phone))))
+                            launch(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(restaurant.phone.lineSequence().first()))))
                         }) { Text("Call restaurant") }
                     }
                 }

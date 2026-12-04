@@ -11,7 +11,7 @@ DineTrack is built in Kotlin using Jetpack Compose, Material 3, Room/SQLite and 
 - Splash, restaurant list, add/edit form, details, search/filter, map/directions and About
 - Add, edit and delete restaurants (delete confirmation)
 - Persistent Room database, seeded with sample restaurants on first install
-- Ratings (1–5 stars), notes, address, phone, tags, validation and filters
+- Ratings (1–5 stars), notes, formatted address guidance, multiple phone numbers, tags, validation and filters
 - Restaurant map preview with a real OpenStreetMap marker (internet required)
 - Open restaurant in Google Maps and request driving directions from the current location
 - Tap-to-dial phone number
