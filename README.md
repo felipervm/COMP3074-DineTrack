@@ -1,175 +1,86 @@
-# DineTrack
+# DineTrack — Personal Restaurant Guide
 
-DineTrack is a **Personal Restaurant Guide** developed for **COMP3074 – Mobile Application Development I** at George Brown College.
+Android app for **COMP3074 – Mobile Application Development I**, George Brown College.
 
-The app helps users save, organize, rate, search, and revisit restaurants they have visited or want to remember.
+**Team:** P 41 · **Developer:** Felipe da Rocha Vieira Mattos · **Student ID:** 101581203
 
-## Project Information
+## Final implementation
 
-- **Course:** COMP3074 – Mobile Application Development I
-- **Project:** Functional Prototype
-- **Team:** P 41
-- **Developer:** Felipe da Rocha Vieira Mattos
-- **Student ID:** 101581203
-- **Platform:** Android
-- **Language:** Kotlin
-- **UI:** Jetpack Compose
-- **Local Storage:** Room / SQLite
+DineTrack is built in Kotlin using Jetpack Compose, Material 3, Room/SQLite and ViewModel/Flow.
 
-## Functional Prototype Scope
+- Splash, restaurant list, add/edit form, details, search/filter, map/directions and About
+- Add, edit and delete restaurants (delete confirmation)
+- Persistent Room database, seeded with sample restaurants on first install
+- Ratings (1–5 stars), notes, address, phone, tags, validation and filters
+- Restaurant map lookup in a live OpenStreetMap WebView (internet required)
+- Open restaurant in Google Maps and request driving directions from the current location
+- Tap-to-dial phone number
+- Share restaurant by email, Facebook, Twitter/X or Android share sheet
 
-This repository contains the functional prototype of DineTrack.
+### Important integration behaviour
 
-The current version includes:
+- **Email:** opens a mail app with subject and restaurant details; an email app/account must be configured on the testing device.
+- **Facebook (extra credit):** opens Facebook's share page with a Google Maps restaurant link. Facebook controls the final post and does not permit reliable third-party message prefill. Sign-in may be necessary.
+- **Twitter/X (extra credit):** opens a Twitter/X compose page, populated with a restaurant description and link; sign-in may be necessary.
+- **OpenStreetMap:** live internet map search in an embedded WebView; the page may depend on network, WebView and public service availability.
+- **Directions:** opens Google Maps in the browser or installed map app; location origin is handled by the external provider, not collected by DineTrack.
 
-- Splash screen
-- Restaurant list
-- Add / Edit Restaurant
-- Restaurant Details
-- Search / Filter
-- Map & Directions prototype
-- About screen
+## Open in Android Studio
 
-The following functionality is implemented:
+1. Download ZIP from the green **Code** button or run:
+   ```bash
+   git clone https://github.com/felipervm/COMP3074-DineTrack.git
+   ```
+2. In Android Studio choose **Open** and select the **repository root** containing `settings.gradle.kts`, not the `app` folder.
+3. Allow Android Studio to download the SDK and Gradle dependencies and complete Gradle Sync.
+4. Choose an Android emulator with Google Play / a functioning browser, or a physical Android phone, with internet enabled.
+5. Press **Run 'app'**. Minimum supported Android: API 24.
 
-- Add restaurants
-- Edit restaurants
-- Delete restaurants with confirmation
-- Persistent local storage with Room / SQLite
-- Restaurant details
-- Search by restaurant name
-- Search by tags
-- Tag filtering
-- 1–5 star rating
-- Form validation
-- Navigation between screens
-- System back navigation
-- Reactive UI updates using ViewModel, Flow, and Jetpack Compose
+If you already cloned an older version:
+```powershell
+cd C:\Users\felip\AndroidStudioProjects\DineTrack
+git status
+git pull origin main
+```
+If `git status` shows local changes, back them up or commit them before pulling; do not overwrite local work.
 
-## Data Access Layer
+Build from Android Studio's Terminal:
+```powershell
+.\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:lintDebug
+```
 
-The application now includes a persistent data access layer using Android Room.
+## Recording demonstration — suggested 3–5 minute flow
 
-The data layer includes:
+1. Launch the app and show the splash and restaurant list.
+2. Open **About** and show course, team and developer details.
+3. Add a restaurant with name, address, phone, rating and two tags.
+4. Show the added restaurant, edit its details, and confirm the new values.
+5. Search for the restaurant and filter by a tag.
+6. Open details, then **Map & Directions**: show live map, open external map, and tap **Get Directions**.
+7. Go back to details and open **Share**: show Email, Facebook and Twitter/X. Demonstrate the external compose/share pages (posting publicly is optional).
+8. Demonstrate **Call restaurant** (no need to place a call).
+9. Restart app to show persistence, then delete a restaurant with confirmation.
+10. Show repository URL/README if requested by the instructor.
 
-- `DineTrackDatabase`
-- `RestaurantDao`
-- `RestaurantRepository`
-- `TagConverters`
-- Room entity support in the Restaurant model
-- Kotlin Coroutines and Flow for asynchronous database operations
+**Privacy:** For the video, use sample restaurant information and avoid accidentally revealing real contact information or logged-in accounts.
 
-Restaurant data remains available after the application is closed and reopened.
-
-The sample restaurants are inserted only when the local database is first created.
-
-## App Purpose
-
-DineTrack gives users a personal place to keep track of restaurants instead of relying on scattered notes, browser bookmarks, or social media posts.
-
-Each restaurant can include:
-
-- Name
-- Address
-- Phone
-- Description
-- Tags
-- 1–5 star rating
-
-Users can browse their saved restaurants, search by name or tags, open restaurant details, add or edit entries, and manage their personal restaurant collection.
-
-## UI Design
-
-The interface follows a consistent Material 3 design with:
-
-- Jetpack Compose components
-- Shared theme and typography
-- Rounded cards
-- Large touch targets
-- Consistent spacing
-- Simple navigation
-- Food/travel-inspired visual styling
-
-## Project Structure
+## Structure
 
 ```text
 app/src/main/java/ca/gbc/dinetrack/
 ├── MainActivity.kt
-├── data/
-│   ├── DineTrackDatabase.kt
-│   ├── MockRestaurantData.kt
-│   ├── RestaurantDao.kt
-│   ├── RestaurantRepository.kt
-│   └── TagConverters.kt
-├── model/
-├── navigation/
-├── viewmodel/
+├── data/           # Room database, DAO, repository, seed data, converters
+├── model/          # Restaurant
+├── navigation/     # Screen identifiers
+├── viewmodel/      # RestaurantViewModel
 └── ui/
+    ├── screens/    # Splash, List, Search, AddEdit, Details, Map, About
     ├── components/
-    ├── screens/
     └── theme/
 ```
 
-## Current Limitations
+## Notes on verification
 
-The Functional Prototype implements the majority of the application logic and the complete local data access layer.
-
-The following integrations remain for the final milestone:
-
-- Live Google Maps integration
-- GPS/current-location directions
-- Production sharing functionality
-
-The Map & Directions and sharing areas are currently prototype implementations.
-
-## Technologies
-
-- Kotlin
-- Android Studio
-- Jetpack Compose
-- Material 3
-- Room
-- SQLite
-- ViewModel
-- Kotlin Coroutines
-- Flow
-- KSP
-
-## Running the Project
-
-1. Clone or download the repository.
-2. Open the project in Android Studio.
-3. Allow Gradle sync to complete.
-4. Select an Android emulator or physical device.
-5. Run the `app` configuration.
-
-Minimum Android version: **API 24+**.
-
-To build from the project terminal on Windows:
-
-```powershell
-.\gradlew.bat :app:assembleDebug
-```
-
-## Functional Test
-
-A basic functional test can be completed by:
-
-1. Add a new restaurant.
-2. Open its Details screen.
-3. Edit its information or rating.
-4. Search for it by name or tag.
-5. Close the application.
-6. Reopen the application.
-7. Confirm that the restaurant remains saved.
-8. Delete the restaurant and confirm the deletion.
-
-## Repository
-
-https://github.com/felipervm/COMP3074-DineTrack
-
-## Author
-
-**Felipe da Rocha Vieira Mattos**  
-Student ID: **101581203**  
-Team **P 41**
+Source updates have been committed to the GitHub repository. To confirm production behaviour, run the app on a real device or emulator and verify browser/installed-app interactions. External Facebook, X, OpenStreetMap and Google Maps services are outside the app's control.
