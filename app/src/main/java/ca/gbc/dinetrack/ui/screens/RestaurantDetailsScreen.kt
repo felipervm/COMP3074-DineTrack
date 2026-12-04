@@ -1,6 +1,9 @@
 package ca.gbc.dinetrack.ui.screens
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -123,12 +126,28 @@ fun RestaurantDetailsScreen(
                 }) { Text("Email") }
                 TextButton(onClick = {
                     shareOptions = false
-                    // Facebook does not reliably accept prefilled third-party text.
-                    // Share a public Google Maps URL via Facebook's official share endpoint.
-                    val url = "https://www.facebook.com/sharer/sharer.php?u=" +
-                        Uri.encode(mapsUrl)
-                    launch(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                }) { Text("Facebook") }
+                    // Facebook does not accept a prefilled post message from other apps.
+                    // Copy the restaurant details so the person can paste them in the editor.
+                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("DineTrack restaurant", shareText))
+                    Toast.makeText(context, "Restaurant copied. Paste it into your Facebook post.", Toast.LENGTH_LONG).show()
+                    // The mobile web sharer can display a post page without an editable field.
+                    // Use Facebook's native Android share handler when it is installed.
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        setPackage("com.facebook.katana")
+                        putExtra(Intent.EXTRA_TEXT, mapsUrl)
+                    }
+                    try {
+                        context.startActivity(intent)
+                    } catch (_: ActivityNotFoundException) {
+                        Toast.makeText(context, "Install the Facebook app to share this restaurant.", Toast.LENGTH_LONG).show()
+                        launch(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.facebook.katana")))
+                    } catch (_: SecurityException) {
+                        Toast.makeText(context, "Unable to open Facebook.", Toast.LENGTH_LONG).show()
+                    }
+                }) { Text("Facebook app (copy & open)") }
+                Text("In Facebook, paste the copied details into the post box.", style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = {
                     shareOptions = false
                     val text = "${restaurant.name} — ${restaurant.rating}/5 on DineTrack. " +
