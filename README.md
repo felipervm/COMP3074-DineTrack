@@ -12,7 +12,7 @@ DineTrack is built in Kotlin using Jetpack Compose, Material 3, Room/SQLite and 
 - Add, edit and delete restaurants (delete confirmation)
 - Persistent Room database, seeded with sample restaurants on first install
 - Ratings (1–5 stars), notes, address, phone, tags, validation and filters
-- Restaurant map lookup in a live OpenStreetMap WebView (internet required)
+- Restaurant map preview with a real OpenStreetMap marker (internet required)
 - Open restaurant in Google Maps and request driving directions from the current location
 - Tap-to-dial phone number
 - Share restaurant by email, Facebook, Twitter/X or Android share sheet
@@ -22,7 +22,7 @@ DineTrack is built in Kotlin using Jetpack Compose, Material 3, Room/SQLite and 
 - **Email:** opens a mail app with subject and restaurant details; an email app/account must be configured on the testing device.
 - **Facebook (extra credit):** opens Facebook's share page with a Google Maps restaurant link. Facebook controls the final post and does not permit reliable third-party message prefill. Sign-in may be necessary.
 - **Twitter/X (extra credit):** opens a Twitter/X compose page, populated with a restaurant description and link; sign-in may be necessary.
-- **OpenStreetMap:** live internet map search in an embedded WebView; the page may depend on network, WebView and public service availability.
+- **OpenStreetMap:** Android Geocoder locates the address, then the app loads map tiles with a visible marker. The preview needs internet and an address that can be located.
 - **Directions:** opens Google Maps in the browser or installed map app; location origin is handled by the external provider, not collected by DineTrack.
 
 ## Open in Android Studio

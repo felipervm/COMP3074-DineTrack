@@ -3,8 +3,6 @@ package ca.gbc.dinetrack.ui.screens
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -13,7 +11,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.dp
 import ca.gbc.dinetrack.model.Restaurant
 import ca.gbc.dinetrack.ui.components.*
@@ -23,7 +20,6 @@ fun MapScreen(restaurant: Restaurant, onBack: () -> Unit) {
     val context = LocalContext.current
     val destination = restaurant.address.ifBlank { restaurant.name }
     val encoded = Uri.encode(destination)
-    val mapUrl = "https://www.openstreetmap.org/search?query=$encoded"
     val externalMapUrl = "https://www.google.com/maps/search/?api=1&query=$encoded"
     val directionsUrl = "https://www.google.com/maps/dir/?api=1&destination=$encoded&travelmode=driving"
 
@@ -45,26 +41,11 @@ fun MapScreen(restaurant: Restaurant, onBack: () -> Unit) {
             SectionLabel("EXPLORE THE NEIGHBOURHOOD")
             Text(restaurant.name, style = MaterialTheme.typography.headlineMedium)
             Text(restaurant.address.ifBlank { "Search using the restaurant name." })
-            Card(Modifier.fillMaxWidth().height(310.dp)) {
-                AndroidView(
-                    modifier = Modifier.fillMaxSize(),
-                    factory = { ctx ->
-                        WebView(ctx).apply {
-                            settings.javaScriptEnabled = true
-                            settings.domStorageEnabled = true
-                            webViewClient = WebViewClient()
-                            loadUrl(mapUrl)
-                        }
-                    },
-                    update = { webView ->
-                        if (webView.url != mapUrl && webView.url?.contains("openstreetmap.org") != true) {
-                            webView.loadUrl(mapUrl)
-                        }
-                    }
-                )
+            if (restaurant.address.isNotBlank()) {
+                RestaurantMapPreview(restaurant.address, restaurant.name)
             }
             Text(
-                "Interactive map powered by OpenStreetMap. Internet connection required.",
+                "Map preview powered by OpenStreetMap. Internet connection required.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
